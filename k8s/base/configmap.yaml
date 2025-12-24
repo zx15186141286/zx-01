@@ -1,0 +1,24 @@
+# =====================================================
+# 电商数据管理系统 - ConfigMap配置
+# =====================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ecommerce-config
+  namespace: ecommerce
+  labels:
+    app: ecommerce
+data:
+  # 数据库配置
+  DB_HOST: "ecommerce-database"
+  DB_PORT: "3306"
+  DB_NAME: "ecommerce"
+  
+  # Spring配置
+  SPRING_PROFILES_ACTIVE: "kubernetes"
+  
+  # JVM配置
+  JAVA_OPTS: "-Xms256m -Xmx512m -XX:+UseG1GC -XX:MaxGCPauseMillis=100"
+  
+  # 时区
+  TZ: "Asia/Shanghai"

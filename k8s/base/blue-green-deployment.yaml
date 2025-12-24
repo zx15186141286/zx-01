@@ -1,0 +1,136 @@
+# =====================================================
+# 蓝绿部署配置 - Blue Deployment
+# =====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-backend-blue
+  namespace: ecommerce
+  labels:
+    app: ecommerce
+    component: backend
+    version: blue
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: ecommerce
+      component: backend
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: ecommerce
+        component: backend
+        version: blue
+    spec:
+      containers:
+        - name: backend
+          image: ecommerce-backend:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: ecommerce-config
+            - secretRef:
+                name: ecommerce-secrets
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi
+          livenessProbe:
+            httpGet:
+              path: /api/actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+
+---
+# =====================================================
+# 蓝绿部署配置 - Green Deployment
+# =====================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-backend-green
+  namespace: ecommerce
+  labels:
+    app: ecommerce
+    component: backend
+    version: green
+spec:
+  replicas: 0  # 初始为0，部署新版本时扩展
+  selector:
+    matchLabels:
+      app: ecommerce
+      component: backend
+      version: green
+  template:
+    metadata:
+      labels:
+        app: ecommerce
+        component: backend
+        version: green
+    spec:
+      containers:
+        - name: backend
+          image: ecommerce-backend:v1.1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: ecommerce-config
+            - secretRef:
+                name: ecommerce-secrets
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi
+          livenessProbe:
+            httpGet:
+              path: /api/actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 90
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api/actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+
+---
+# =====================================================
+# 蓝绿部署 - Service (切换指向Blue或Green)
+# =====================================================
+apiVersion: v1
+kind: Service
+metadata:
+  name: ecommerce-backend
+  namespace: ecommerce
+  labels:
+    app: ecommerce
+    component: backend
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+  selector:
+    app: ecommerce
+    component: backend
+    version: blue  # 切换此值在blue和green之间

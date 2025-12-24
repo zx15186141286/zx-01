@@ -1,0 +1,57 @@
+# =====================================================
+# Kustomize配置 - 开发环境
+# =====================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: ecommerce-dev
+
+resources:
+  - ../../base
+
+nameSuffix: -dev
+
+commonLabels:
+  environment: development
+
+# 开发环境补丁
+patches:
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+    target:
+      kind: Deployment
+      name: ecommerce-backend
+  - patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+    target:
+      kind: Deployment
+      name: ecommerce-frontend
+  - patch: |-
+      - op: replace
+        path: /spec/minReplicas
+        value: 1
+      - op: replace
+        path: /spec/maxReplicas
+        value: 2
+    target:
+      kind: HorizontalPodAutoscaler
+
+# 开发环境配置覆盖
+configMapGenerator:
+  - name: ecommerce-config
+    behavior: merge
+    literals:
+      - SPRING_PROFILES_ACTIVE=development
+      - JAVA_OPTS=-Xms128m -Xmx256m -XX:+UseG1GC
+
+images:
+  - name: ecommerce-backend
+    newName: registry.example.com/ecommerce/backend
+    newTag: dev
+  - name: ecommerce-frontend
+    newName: registry.example.com/ecommerce/frontend
+    newTag: dev

@@ -1,0 +1,78 @@
+# =====================================================
+# Alertmanager配置文件
+# =====================================================
+
+global:
+  # 解析超时
+  resolve_timeout: 5m
+  
+  # SMTP配置（邮件告警）
+  smtp_smarthost: 'smtp.example.com:587'
+  smtp_from: 'alertmanager@example.com'
+  smtp_auth_username: 'alertmanager@example.com'
+  smtp_auth_password: 'your_password'
+
+# 告警路由配置
+route:
+  # 默认分组规则
+  group_by: ['alertname', 'severity', 'service']
+  
+  # 第一次告警等待时间
+  group_wait: 30s
+  
+  # 同组告警发送间隔
+  group_interval: 5m
+  
+  # 重复告警发送间隔
+  repeat_interval: 4h
+  
+  # 默认接收器
+  receiver: 'default-receiver'
+  
+  # 子路由
+  routes:
+    # 紧急告警 - 立即发送
+    - match:
+        severity: critical
+      receiver: 'critical-receiver'
+      group_wait: 10s
+      repeat_interval: 1h
+    
+    # 警告告警
+    - match:
+        severity: warning
+      receiver: 'warning-receiver'
+      repeat_interval: 4h
+
+# 接收器配置
+receivers:
+  # 默认接收器
+  - name: 'default-receiver'
+    email_configs:
+      - to: 'devops@example.com'
+        send_resolved: true
+
+  # 紧急告警接收器
+  - name: 'critical-receiver'
+    email_configs:
+      - to: 'oncall@example.com'
+        send_resolved: true
+    # Webhook通知（可对接钉钉、企业微信等）
+    webhook_configs:
+      - url: 'http://webhook-service:5000/alert'
+        send_resolved: true
+
+  # 警告告警接收器
+  - name: 'warning-receiver'
+    email_configs:
+      - to: 'devops@example.com'
+        send_resolved: true
+
+# 抑制规则
+inhibit_rules:
+  # critical告警抑制warning告警
+  - source_match:
+      severity: 'critical'
+    target_match:
+      severity: 'warning'
+    equal: ['alertname', 'service']

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="电商数据管理系统 - 商品详情">
+    <title>商品详情 - 电商数据管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>E-Commerce</h1>
+                <span>电商数据管理系统</span>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="index.html#categories">分类</a></li>
+                    <li><a href="index.html#products">商品</a></li>
+                    <li><a href="index.html#about">关于</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- 商品详情 -->
+    <main class="main-content">
+        <section class="product-detail">
+            <div class="container">
+                <a href="index.html" class="back-btn">← 返回商品列表</a>
+                
+                <div id="productDetail" class="detail-container">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-Commerce System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const API_BASE_URL = '/api';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const productId = urlParams.get('id');
+            
+            if (productId) {
+                loadProductDetail(productId);
+            } else {
+                document.getElementById('productDetail').innerHTML = 
+                    '<div class="loading">商品ID无效</div>';
+            }
+        });
+
+        async function loadProductDetail(id) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/${id}`);
+                const result = await response.json();
+                
+                if (result.code === 200 && result.data) {
+                    renderProductDetail(result.data);
+                    document.title = `${result.data.name} - 电商数据管理系统`;
+                } else {
+                    document.getElementById('productDetail').innerHTML = 
+                        '<div class="loading">商品不存在或已下架</div>';
+                }
+            } catch (error) {
+                console.error('Failed to load product detail:', error);
+                document.getElementById('productDetail').innerHTML = 
+                    '<div class="loading">加载失败，请刷新重试</div>';
+            }
+        }
+
+        function renderProductDetail(product) {
+            const container = document.getElementById('productDetail');
+            
+            const statusMap = {0: '已下架', 1: '在售', 2: '售罄'};
+            
+            container.innerHTML = `
+                <div class="detail-content">
+                    <div class="detail-image">
+                        ${product.mainImage 
+                            ? `<img src="${product.mainImage}" alt="${product.name}" onerror="this.parentElement.innerHTML='<span>暂无图片</span>'">`
+                            : '<span>暂无图片</span>'
+                        }
+                    </div>
+                    <div class="detail-info">
+                        <div class="product-tags">
+                            ${product.isHot ? '<span class="tag hot">热门</span>' : ''}
+                            ${product.isNew ? '<span class="tag new">新品</span>' : ''}
+                            ${product.isRecommend ? '<span class="tag recommend">推荐</span>' : ''}
+                        </div>
+                        <h1>${product.name}</h1>
+                        <p class="subtitle">${product.subtitle || ''}</p>
+                        
+                        <div class="detail-price">
+                            <span class="current">¥${formatPrice(product.price)}</span>
+                            ${product.originalPrice ? `<span class="original">¥${formatPrice(product.originalPrice)}</span>` : ''}
+                        </div>
+                        
+                        <div class="detail-meta">
+                            <p>品牌：<span>${product.brand || '-'}</span></p>
+                            <p>分类：<span>${product.categoryName || '-'}</span></p>
+                            <p>SKU：<span>${product.sku}</span></p>
+                            <p>库存：<span>${product.stock || 0} 件</span></p>
+                            <p>销量：<span>${product.sales || 0} 件</span></p>
+                            <p>状态：<span>${statusMap[product.status] || '未知'}</span></p>
+                        </div>
+                        
+                        <div class="detail-description">
+                            <h3>商品详情</h3>
+                            <p>${product.description || '暂无详细描述'}</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatPrice(price) {
+            if (!price) return '0.00';
+            return parseFloat(price).toFixed(2);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="电商数据管理系统 - 商品列表">
+    <title>电商数据管理系统</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" type="image/png" href="images/favicon.png">
+</head>
+<body>
+    <!-- 顶部导航栏 -->
+    <header class="header">
+        <div class="container">
+            <div class="logo">
+                <h1>E-Commerce</h1>
+                <span>电商数据管理系统</span>
+            </div>
+            <nav class="nav">
+                <ul>
+                    <li><a href="index.html" class="active">首页</a></li>
+                    <li><a href="#categories">分类</a></li>
+                    <li><a href="#products">商品</a></li>
+                    <li><a href="#about">关于</a></li>
+                </ul>
+            </nav>
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索商品...">
+                <button onclick="searchProducts()">搜索</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容区域 -->
+    <main class="main-content">
+        <!-- 轮播图区域 -->
+        <section class="banner">
+            <div class="container">
+                <div class="banner-content">
+                    <h2>欢迎来到电商数据管理系统</h2>
+                    <p>基于Docker容器化技术的现代化电商平台</p>
+                    <button onclick="scrollToProducts()">浏览商品</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 分类导航 -->
+        <section id="categories" class="categories-section">
+            <div class="container">
+                <h2 class="section-title">商品分类</h2>
+                <div id="categoryList" class="category-grid">
+                    <!-- 分类将通过JavaScript动态加载 -->
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 热门商品 -->
+        <section class="hot-products">
+            <div class="container">
+                <h2 class="section-title">热门商品</h2>
+                <div id="hotProducts" class="product-grid">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 新品推荐 -->
+        <section class="new-products">
+            <div class="container">
+                <h2 class="section-title">新品上架</h2>
+                <div id="newProducts" class="product-grid">
+                    <div class="loading">加载中...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 商品列表 -->
+        <section id="products" class="products-section">
+            <div class="container">
+                <h2 class="section-title">全部商品</h2>
+                <div class="filter-bar">
+                    <select id="categoryFilter" onchange="filterByCategory()">
+                        <option value="">全部分类</option>
+                    </select>
+                    <select id="sortBy" onchange="sortProducts()">
+                        <option value="createdAt-desc">最新上架</option>
+                        <option value="price-asc">价格从低到高</option>
+                        <option value="price-desc">价格从高到低</option>
+                        <option value="sales-desc">销量最高</option>
+                    </select>
+                </div>
+                <div id="productList" class="product-grid">
+                    <div class="loading">加载中...</div>
+                </div>
+                <div class="pagination" id="pagination">
+                    <!-- 分页将通过JavaScript动态生成 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 关于我们 -->
+        <section id="about" class="about-section">
+            <div class="container">
+                <h2 class="section-title">关于我们</h2>
+                <div class="about-content">
+                    <div class="about-text">
+                        <h3>Docker容器化电商系统</h3>
+                        <p>本系统采用现代化的Docker容器技术构建，包含以下特点：</p>
+                        <ul>
+                            <li>前端：基于Nginx的静态页面服务</li>
+                            <li>后端：Spring Boot RESTful API</li>
+                            <li>数据库：MySQL数据持久化存储</li>
+                            <li>容器编排：Docker Compose/Kubernetes</li>
+                            <li>CI/CD：自动化构建和部署流水线</li>
+                            <li>监控：Prometheus + Grafana</li>
+                        </ul>
+                    </div>
+                    <div class="tech-stack">
+                        <h4>技术栈</h4>
+                        <div class="tech-icons">
+                            <span class="tech-badge">Docker</span>
+                            <span class="tech-badge">Nginx</span>
+                            <span class="tech-badge">Spring Boot</span>
+                            <span class="tech-badge">MySQL</span>
+                            <span class="tech-badge">Kubernetes</span>
+                            <span class="tech-badge">Jenkins</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>电商数据管理系统</h4>
+                    <p>基于Docker容器化技术的现代化电商平台</p>
+                </div>
+                <div class="footer-section">
+                    <h4>快速链接</h4>
+                    <ul>
+                        <li><a href="index.html">首页</a></li>
+                        <li><a href="#categories">分类</a></li>
+                        <li><a href="#products">商品</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>API文档</h4>
+                    <ul>
+                        <li><a href="/api/swagger-ui.html" target="_blank">Swagger UI</a></li>
+                        <li><a href="/api/v3/api-docs" target="_blank">OpenAPI文档</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 E-Commerce System. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

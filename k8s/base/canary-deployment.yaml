@@ -1,0 +1,110 @@
+# =====================================================
+# 金丝雀发布配置 - Canary Deployment
+# =====================================================
+
+# 稳定版本 Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-backend-stable
+  namespace: ecommerce
+  labels:
+    app: ecommerce
+    component: backend
+    version: stable
+spec:
+  replicas: 4
+  selector:
+    matchLabels:
+      app: ecommerce
+      component: backend
+      version: stable
+  template:
+    metadata:
+      labels:
+        app: ecommerce
+        component: backend
+        version: stable
+    spec:
+      containers:
+        - name: backend
+          image: ecommerce-backend:v1.0.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: ecommerce-config
+            - secretRef:
+                name: ecommerce-secrets
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi
+
+---
+# 金丝雀版本 Deployment
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ecommerce-backend-canary
+  namespace: ecommerce
+  labels:
+    app: ecommerce
+    component: backend
+    version: canary
+spec:
+  replicas: 1  # 金丝雀只有1个副本，约20%流量
+  selector:
+    matchLabels:
+      app: ecommerce
+      component: backend
+      version: canary
+  template:
+    metadata:
+      labels:
+        app: ecommerce
+        component: backend
+        version: canary
+    spec:
+      containers:
+        - name: backend
+          image: ecommerce-backend:v1.1.0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: ecommerce-config
+            - secretRef:
+                name: ecommerce-secrets
+          resources:
+            requests:
+              cpu: 250m
+              memory: 256Mi
+            limits:
+              cpu: 1000m
+              memory: 768Mi
+
+---
+# 统一Service - 同时指向stable和canary
+apiVersion: v1
+kind: Service
+metadata:
+  name: ecommerce-backend
+  namespace: ecommerce
+  labels:
+    app: ecommerce
+    component: backend
+spec:
+  type: ClusterIP
+  ports:
+    - port: 8080
+      targetPort: 8080
+  selector:
+    app: ecommerce
+    component: backend
+    # 不指定version，流量会分发到所有匹配的Pod

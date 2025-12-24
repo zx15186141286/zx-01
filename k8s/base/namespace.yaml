@@ -1,0 +1,10 @@
+# =====================================================
+# 电商数据管理系统 - Kubernetes Namespace
+# =====================================================
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ecommerce
+  labels:
+    app: ecommerce
+    environment: production

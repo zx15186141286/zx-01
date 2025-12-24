@@ -1,0 +1,157 @@
+# =====================================================
+# Prometheus告警规则
+# =====================================================
+
+groups:
+  # 服务可用性告警
+  - name: service_availability
+    rules:
+      # 后端服务不可用
+      - alert: BackendServiceDown
+        expr: up{job="ecommerce-backend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: backend
+        annotations:
+          summary: "后端服务不可用"
+          description: "后端API服务已停止响应超过1分钟"
+
+      # 前端服务不可用
+      - alert: FrontendServiceDown
+        expr: up{job="ecommerce-frontend"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: frontend
+        annotations:
+          summary: "前端服务不可用"
+          description: "前端Nginx服务已停止响应超过1分钟"
+
+      # 数据库连接失败
+      - alert: DatabaseConnectionFailed
+        expr: up{job="mysql"} == 0
+        for: 1m
+        labels:
+          severity: critical
+          service: database
+        annotations:
+          summary: "数据库连接失败"
+          description: "MySQL数据库无法连接超过1分钟"
+
+  # 性能告警
+  - name: performance
+    rules:
+      # API响应时间过长
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, sum(rate(http_server_requests_seconds_bucket{job="ecommerce-backend"}[5m])) by (le)) > 2
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "API响应时间过长"
+          description: "95%的API请求响应时间超过2秒"
+
+      # 高错误率
+      - alert: HighErrorRate
+        expr: sum(rate(http_server_requests_seconds_count{job="ecommerce-backend",status=~"5.."}[5m])) / sum(rate(http_server_requests_seconds_count{job="ecommerce-backend"}[5m])) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "API错误率过高"
+          description: "后端API 5xx错误率超过5%"
+
+  # 资源告警
+  - name: resources
+    rules:
+      # CPU使用率过高
+      - alert: HighCPUUsage
+        expr: 100 - (avg by(instance) (irate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "CPU使用率过高"
+          description: "实例 {{ $labels.instance }} CPU使用率超过80%"
+
+      # 内存使用率过高
+      - alert: HighMemoryUsage
+        expr: (1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)) * 100 > 85
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "内存使用率过高"
+          description: "实例 {{ $labels.instance }} 内存使用率超过85%"
+
+      # 磁盘空间不足
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) * 100 < 20
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "磁盘空间不足"
+          description: "实例 {{ $labels.instance }} 磁盘剩余空间不足20%"
+
+      # JVM堆内存使用率过高
+      - alert: HighJVMHeapUsage
+        expr: jvm_memory_used_bytes{area="heap"} / jvm_memory_max_bytes{area="heap"} > 0.9
+        for: 5m
+        labels:
+          severity: warning
+          service: backend
+        annotations:
+          summary: "JVM堆内存使用率过高"
+          description: "后端服务JVM堆内存使用率超过90%"
+
+  # 容器告警
+  - name: containers
+    rules:
+      # 容器重启
+      - alert: ContainerRestarted
+        expr: increase(kube_pod_container_status_restarts_total[1h]) > 3
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "容器频繁重启"
+          description: "容器 {{ $labels.container }} 在过去1小时内重启超过3次"
+
+      # 容器OOM
+      - alert: ContainerOOMKilled
+        expr: increase(container_oom_events_total[5m]) > 0
+        for: 0m
+        labels:
+          severity: critical
+        annotations:
+          summary: "容器发生OOM"
+          description: "容器发生内存溢出被杀死"
+
+  # 数据库告警
+  - name: database
+    rules:
+      # 数据库连接数过多
+      - alert: HighDatabaseConnections
+        expr: mysql_global_status_threads_connected > 100
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "数据库连接数过多"
+          description: "MySQL连接数超过100"
+
+      # 慢查询过多
+      - alert: HighSlowQueries
+        expr: rate(mysql_global_status_slow_queries[5m]) > 1
+        for: 5m
+        labels:
+          severity: warning
+          service: database
+        annotations:
+          summary: "慢查询过多"
+          description: "MySQL慢查询每秒超过1次"

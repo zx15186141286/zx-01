@@ -1,0 +1,155 @@
+# =====================================================
+# 电商数据管理系统 - Docker Compose编排文件
+# 版本：3.8
+# =====================================================
+
+version: '3.8'
+
+# 服务定义
+services:
+  # =====================================================
+  # MySQL数据库服务
+  # =====================================================
+  database:
+    build:
+      context: ./database
+      dockerfile: Dockerfile
+    container_name: ecommerce-database
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_password}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-ecommerce}
+      MYSQL_USER: ${MYSQL_USER:-ecommerce_user}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-ecommerce_pass}
+      TZ: Asia/Shanghai
+    ports:
+      - "${DB_PORT:-3306}:3306"
+    volumes:
+      # 数据持久化
+      - mysql_data:/var/lib/mysql
+      # 自定义配置
+      - ./database/config/my.cnf:/etc/mysql/conf.d/custom.cnf:ro
+      # 初始化脚本
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+      # 日志目录
+      - mysql_logs:/var/log/mysql
+    networks:
+      - ecommerce-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-root_password}"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1G
+        reservations:
+          memory: 512M
+
+  # =====================================================
+  # Spring Boot后端API服务
+  # =====================================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: ecommerce-backend
+    restart: unless-stopped
+    environment:
+      # 数据库连接配置
+      DB_HOST: database
+      DB_PORT: 3306
+      DB_NAME: ${MYSQL_DATABASE:-ecommerce}
+      DB_USER: ${MYSQL_USER:-ecommerce_user}
+      DB_PASSWORD: ${MYSQL_PASSWORD:-ecommerce_pass}
+      # Spring配置
+      SPRING_PROFILES_ACTIVE: docker
+      # JVM参数
+      JAVA_OPTS: "-Xms256m -Xmx512m -XX:+UseG1GC"
+      TZ: Asia/Shanghai
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      # 应用日志
+      - backend_logs:/app/logs
+    networks:
+      - ecommerce-network
+    depends_on:
+      database:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:8080/api/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 90s
+    deploy:
+      resources:
+        limits:
+          memory: 768M
+        reservations:
+          memory: 256M
+
+  # =====================================================
+  # Nginx前端服务
+  # =====================================================
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: ecommerce-frontend
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Shanghai
+    ports:
+      - "${FRONTEND_PORT:-80}:80"
+    volumes:
+      # Nginx日志
+      - nginx_logs:/var/log/nginx
+    networks:
+      - ecommerce-network
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          memory: 128M
+        reservations:
+          memory: 64M
+
+# =====================================================
+# 网络配置
+# =====================================================
+networks:
+  ecommerce-network:
+    driver: bridge
+    ipam:
+      driver: default
+      config:
+        - subnet: 172.28.0.0/16
+
+# =====================================================
+# 数据卷配置
+# =====================================================
+volumes:
+  mysql_data:
+    driver: local
+    name: ecommerce_mysql_data
+  mysql_logs:
+    driver: local
+    name: ecommerce_mysql_logs
+  backend_logs:
+    driver: local
+    name: ecommerce_backend_logs
+  nginx_logs:
+    driver: local
+    name: ecommerce_nginx_logs
