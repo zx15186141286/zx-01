@@ -142,6 +142,33 @@ async function loadProducts(page = 0) {
 }
 
 /**
+ * 获取商品图片URL
+ * 根据商品类别生成对应的占位图
+ */
+function getProductImage(product) {
+    // 根据分类名称选择不同的图片主题
+    const categoryImages = {
+        '数码电子': 'https://picsum.photos/seed/tech',
+        '手机通讯': 'https://picsum.photos/seed/phone',
+        '电脑办公': 'https://picsum.photos/seed/laptop',
+        '服装服饰': 'https://picsum.photos/seed/fashion',
+        '男装': 'https://picsum.photos/seed/menswear',
+        '女装': 'https://picsum.photos/seed/dress',
+        '家居生活': 'https://picsum.photos/seed/home',
+        '家具': 'https://picsum.photos/seed/furniture',
+        '厨具': 'https://picsum.photos/seed/kitchen',
+        '美妆个护': 'https://picsum.photos/seed/beauty',
+        '食品饮料': 'https://picsum.photos/seed/food'
+    };
+    
+    // 使用商品ID作为种子确保同一商品图片一致
+    const seed = product.id || Math.random().toString(36).substr(2, 9);
+    const categoryBase = categoryImages[product.categoryName] || 'https://picsum.photos/seed/product';
+    
+    return `${categoryBase}${seed}/300/300`;
+}
+
+/**
  * 渲染商品列表
  */
 function renderProductList(products, containerId) {
@@ -152,13 +179,12 @@ function renderProductList(products, containerId) {
         return;
     }
     
-    container.innerHTML = products.map(product => `
+    container.innerHTML = products.map(product => {
+        const imageUrl = getProductImage(product);
+        return `
         <div class="product-card" onclick="viewProduct(${product.id})">
             <div class="product-image">
-                ${product.mainImage 
-                    ? `<img src="${product.mainImage}" alt="${product.name}" onerror="this.parentElement.innerHTML='<span class=\\'placeholder\\'>暂无图片</span>'">`
-                    : '<span class="placeholder">暂无图片</span>'
-                }
+                <img src="${imageUrl}" alt="${product.name}" loading="lazy" onerror="this.src='https://via.placeholder.com/300x300/e0e0e0/666?text=${encodeURIComponent(product.name.substr(0,4))}'">
             </div>
             <div class="product-info">
                 <div class="product-tags">
@@ -178,7 +204,8 @@ function renderProductList(products, containerId) {
                 </div>
             </div>
         </div>
-    `).join('');
+    `;
+    }).join('');
 }
 
 /**
