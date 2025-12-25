@@ -143,29 +143,15 @@ async function loadProducts(page = 0) {
 
 /**
  * 获取商品图片URL
- * 根据商品类别生成对应的占位图
+ * 优先使用数据库中的图片链接
  */
 function getProductImage(product) {
-    // 根据分类名称选择不同的图片主题
-    const categoryImages = {
-        '数码电子': 'https://picsum.photos/seed/tech',
-        '手机通讯': 'https://picsum.photos/seed/phone',
-        '电脑办公': 'https://picsum.photos/seed/laptop',
-        '服装服饰': 'https://picsum.photos/seed/fashion',
-        '男装': 'https://picsum.photos/seed/menswear',
-        '女装': 'https://picsum.photos/seed/dress',
-        '家居生活': 'https://picsum.photos/seed/home',
-        '家具': 'https://picsum.photos/seed/furniture',
-        '厨具': 'https://picsum.photos/seed/kitchen',
-        '美妆个护': 'https://picsum.photos/seed/beauty',
-        '食品饮料': 'https://picsum.photos/seed/food'
-    };
-    
-    // 使用商品ID作为种子确保同一商品图片一致
-    const seed = product.id || Math.random().toString(36).substr(2, 9);
-    const categoryBase = categoryImages[product.categoryName] || 'https://picsum.photos/seed/product';
-    
-    return `${categoryBase}${seed}/300/300`;
+    // 如果数据库中有图片链接，直接使用
+    if (product.mainImage && product.mainImage.startsWith('http')) {
+        return product.mainImage;
+    }
+    // 否则使用占位图
+    return `https://via.placeholder.com/300x300/e0e0e0/666?text=${encodeURIComponent(product.name.substr(0,4))}`;
 }
 
 /**
