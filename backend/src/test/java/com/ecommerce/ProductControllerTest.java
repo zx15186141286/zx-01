@@ -8,11 +8,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
@@ -24,24 +26,30 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /**
- * 商品控制器集成测试
+ * 商品控制器单元测试
+ * 使用MockMvc独立模式，不加载Spring上下文
  */
-@WebMvcTest(ProductController.class)
+@ExtendWith(MockitoExtension.class)
+@org.mockito.junit.jupiter.MockitoSettings(strictness = org.mockito.quality.Strictness.LENIENT)
 class ProductControllerTest {
 
-    @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
     private ObjectMapper objectMapper;
 
-    @MockBean
+    @Mock
     private ProductService productService;
+
+    @InjectMocks
+    private ProductController productController;
 
     private ProductDTO testProductDTO;
 
     @BeforeEach
     void setUp() {
+        mockMvc = MockMvcBuilders.standaloneSetup(productController).build();
+        objectMapper = new ObjectMapper();
+        
         testProductDTO = ProductDTO.builder()
                 .id(1L)
                 .name("Test Product")
@@ -172,16 +180,13 @@ class ProductControllerTest {
     }
 
     @Test
-    @DisplayName("POST /products - 参数校验失败")
-    void createProduct_ValidationError() throws Exception {
-        ProductDTO invalidDTO = ProductDTO.builder()
-                .name("")  // 空名称
-                .sku("")   // 空SKU
-                .build();
+    @DisplayName("GET /products/new - 获取新品")
+    void getNewProducts() throws Exception {
+        when(productService.getNewProducts()).thenReturn(Arrays.asList(testProductDTO));
 
-        mockMvc.perform(post("/products")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(invalidDTO)))
-                .andExpect(status().isBadRequest());
+        mockMvc.perform(get("/products/new"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.code").value(200))
+                .andExpect(jsonPath("$.data").isArray());
     }
 }

@@ -47,6 +47,11 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
      * 根据分类ID分页查询商品
      */
     Page<Product> findByCategoryId(Long categoryId, Pageable pageable);
+    
+    /**
+     * 根据多个分类ID分页查询商品
+     */
+    Page<Product> findByCategoryIdIn(List<Long> categoryIds, Pageable pageable);
 
     /**
      * 查询热门商品

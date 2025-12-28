@@ -145,9 +145,11 @@ public class ProductController {
     public ResponseEntity<ApiResponse<PageResponse<ProductDTO>>> getProductsByCategory(
             @Parameter(description = "分类ID") @PathVariable Long categoryId,
             @Parameter(description = "页码") @RequestParam(defaultValue = "0") int page,
-            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int size) {
-        log.info("GET /products/category/{} - page={}, size={}", categoryId, page, size);
-        PageResponse<ProductDTO> products = productService.getProductsByCategory(categoryId, page, size);
+            @Parameter(description = "每页大小") @RequestParam(defaultValue = "10") int size,
+            @Parameter(description = "排序字段") @RequestParam(defaultValue = "createdAt") String sortBy,
+            @Parameter(description = "排序方向") @RequestParam(defaultValue = "desc") String direction) {
+        log.info("GET /products/category/{} - page={}, size={}, sortBy={}, direction={}", categoryId, page, size, sortBy, direction);
+        PageResponse<ProductDTO> products = productService.getProductsByCategory(categoryId, page, size, sortBy, direction);
         return ResponseEntity.ok(ApiResponse.success(products));
     }
 

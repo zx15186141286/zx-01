@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="电商数据管理系统 - 商品列表">
-    <title>电商数据管理系统</title>
+    <title>治愈系生活好物 - 温柔购物体验</title>
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" type="image/png" href="images/favicon.png">
 </head>
@@ -13,8 +13,8 @@
     <header class="header">
         <div class="container">
             <div class="logo">
-                <h1>E-Commerce</h1>
-                <span>电商数据管理系统</span>
+                <h1>治愈系生活</h1>
+                <span>温柔购物体验</span>
             </div>
             <nav class="nav">
                 <ul>
@@ -34,15 +34,81 @@
     <!-- 主要内容区域 -->
     <main class="main-content">
         <!-- 轮播图区域 -->
-        <section class="banner">
-            <div class="container">
-                <div class="banner-content">
-                    <h2>欢迎来到电商数据管理系统</h2>
-                    <p>基于Docker容器化技术的现代化电商平台</p>
-                    <button onclick="scrollToProducts()">浏览商品</button>
+        <style>
+            .slider-box{position:relative;width:100%;height:500px;overflow:hidden;background:#333}
+            .slider-box .slide{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 0.6s}
+            .slider-box .slide.active{opacity:1}
+            .slider-box .slide img{width:100%;height:100%;object-fit:cover}
+            .slider-box .slide .text-box{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;background:rgba(0,0,0,0.4);padding:40px;border-radius:16px;color:#fff}
+            .slider-box .slide .text-box h2{font-size:36px;margin-bottom:15px}
+            .slider-box .slide .text-box h2 span{color:#ffd700}
+            .slider-box .slide .text-box p{font-size:16px;margin-bottom:20px}
+            .slider-box .slide .text-box button{padding:12px 30px;border:none;border-radius:25px;background:#fff;color:#333;cursor:pointer;font-size:14px}
+            .slider-box .arrow{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,0.8);border:none;width:50px;height:50px;border-radius:50%;cursor:pointer;font-size:20px;z-index:10}
+            .slider-box .arrow.left{left:20px}
+            .slider-box .arrow.right{right:20px}
+            .slider-box .dots{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);display:flex;gap:10px;z-index:10}
+            .slider-box .dots span{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,0.5);cursor:pointer}
+            .slider-box .dots span.active{background:#fff}
+        </style>
+        <div class="slider-box">
+            <div class="slide active">
+                <img src="https://picsum.photos/id/28/1600/600" alt="1">
+                <div class="text-box">
+                    <h2>欢迎来到<span>治愈系生活好物</span></h2>
+                    <p>在这里，发现生活中的温柔与美好</p>
+                    <button onclick="scrollToProducts()">发现温柔好物</button>
                 </div>
             </div>
-        </section>
+            <div class="slide">
+                <img src="https://picsum.photos/id/152/1600/600" alt="2">
+                <div class="text-box">
+                    <h2>温柔时光，<span>静享美好</span></h2>
+                    <p>每一个温柔的瞬间，都值得被珍藏</p>
+                    <button onclick="filterByCategory('数码电子')">数码好物</button>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://picsum.photos/id/165/1600/600" alt="3">
+                <div class="text-box">
+                    <h2>自然之美，<span>治愈心灵</span></h2>
+                    <p>沐浴在温暖的阳光下，感受安详</p>
+                    <button onclick="filterByCategory('服装服饰')">服饰精选</button>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://picsum.photos/id/119/1600/600" alt="4">
+                <div class="text-box">
+                    <h2>温馨家居，<span>营造治愈</span></h2>
+                    <p>用心装点生活的每一个角落</p>
+                    <button onclick="filterByCategory('家居生活')">家居好物</button>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://picsum.photos/id/106/1600/600" alt="5">
+                <div class="text-box">
+                    <h2>花开四季，<span>温柔相伴</span></h2>
+                    <p>让生活充满花香与诗意</p>
+                    <button onclick="filterByCategory('美妆护肤')">美妆精选</button>
+                </div>
+            </div>
+            <button class="arrow left" onclick="moveSlide(-1)">&#10094;</button>
+            <button class="arrow right" onclick="moveSlide(1)">&#10095;</button>
+            <div class="dots">
+                <span class="active" onclick="jumpSlide(0)"></span>
+                <span onclick="jumpSlide(1)"></span>
+                <span onclick="jumpSlide(2)"></span>
+                <span onclick="jumpSlide(3)"></span>
+                <span onclick="jumpSlide(4)"></span>
+            </div>
+        </div>
+        <script>
+            var idx=0,slides=document.querySelectorAll('.slider-box .slide'),dots=document.querySelectorAll('.slider-box .dots span');
+            function show(n){slides.forEach((s,i)=>{s.classList.remove('active');dots[i].classList.remove('active')});idx=(n+slides.length)%slides.length;slides[idx].classList.add('active');dots[idx].classList.add('active')}
+            function moveSlide(n){show(idx+n)}
+            function jumpSlide(n){show(n)}
+            setInterval(()=>show(idx+1),4000);
+        </script>
 
         <!-- 分类导航 -->
         <section id="categories" class="categories-section">
@@ -105,26 +171,25 @@
                 <h2 class="section-title">关于我们</h2>
                 <div class="about-content">
                     <div class="about-text">
-                        <h3>Docker容器化电商系统</h3>
-                        <p>本系统采用现代化的Docker容器技术构建，包含以下特点：</p>
+                        <h3>治愈系生活好物商城</h3>
+                        <p>我们致力于为您寻找生活中最温柔、最治愈的好物，让每一件物品都成为生活中的小确幸</p>
                         <ul>
-                            <li>前端：基于Nginx的静态页面服务</li>
-                            <li>后端：Spring Boot RESTful API</li>
-                            <li>数据库：MySQL数据持久化存储</li>
-                            <li>容器编排：Docker Compose/Kubernetes</li>
-                            <li>CI/CD：自动化构建和部署流水线</li>
-                            <li>监控：Prometheus + Grafana</li>
+                            <li>数码电子：温柔科技，记录美好瞬间</li>
+                            <li>服装服饰：舒适穿搭，拥抱温柔时光</li>
+                            <li>家居生活：温馨布置，营造治愈空间</li>
+                            <li>美妆护肤：温柔呵护，宠爱自己</li>
+                            <li>食品饮料：甜蜜滋味，治愈味蕾</li>
                         </ul>
                     </div>
                     <div class="tech-stack">
                         <h4>技术栈</h4>
                         <div class="tech-icons">
-                            <span class="tech-badge">Docker</span>
-                            <span class="tech-badge">Nginx</span>
-                            <span class="tech-badge">Spring Boot</span>
-                            <span class="tech-badge">MySQL</span>
-                            <span class="tech-badge">Kubernetes</span>
-                            <span class="tech-badge">Jenkins</span>
+                            <span class="tech-badge">温柔设计</span>
+                            <span class="tech-badge">治愈体验</span>
+                            <span class="tech-badge">生活美学</span>
+                            <span class="tech-badge">品质保证</span>
+                            <span class="tech-badge">贴心服务</span>
+                            <span class="tech-badge">温暖陪伴</span>
                         </div>
                     </div>
                 </div>
@@ -137,8 +202,8 @@
         <div class="container">
             <div class="footer-content">
                 <div class="footer-section">
-                    <h4>电商数据管理系统</h4>
-                    <p>基于Docker容器化技术的现代化电商平台</p>
+                    <h4>治愈系生活好物</h4>
+                    <p>让每一件物品都成为治愈心灵的温柔陪伴</p>
                 </div>
                 <div class="footer-section">
                     <h4>快速链接</h4>

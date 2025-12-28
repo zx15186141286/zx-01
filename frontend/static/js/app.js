@@ -14,16 +14,6 @@ let currentDirection = 'desc';
 let currentCategory = '';
 
 /**
- * 页面加载完成后初始化
- */
-document.addEventListener('DOMContentLoaded', function() {
-    loadCategories();
-    loadHotProducts();
-    loadNewProducts();
-    loadProducts();
-});
-
-/**
  * 加载分类列表
  */
 async function loadCategories() {
@@ -48,17 +38,25 @@ async function loadCategories() {
 function renderCategories(categories) {
     const container = document.getElementById('categoryList');
     
-    // 定义分类图标（使用emoji作为简单示例）
+    // 定义分类图标和CSS类名
     const icons = {
         '数码电子': '📱',
         '服装服饰': '👔',
         '家居生活': '🏠',
-        '美妆个护': '💄',
+        '美妆护肤': '💄',
         '食品饮料': '🍎'
     };
     
+    const cssClasses = {
+        '数码电子': 'electronics',
+        '服装服饰': 'clothing',
+        '家居生活': 'home',
+        '美妆护肤': 'beauty',
+        '食品饮料': 'food'
+    };
+    
     container.innerHTML = categories.map(category => `
-        <div class="category-card" onclick="filterByCategoryId(${category.id})">
+        <div class="category-card ${cssClasses[category.name] || ''}" onclick="filterByCategoryId(${category.id})">
             <div class="icon">${icons[category.name] || '📦'}</div>
             <h3>${category.name}</h3>
         </div>
@@ -122,7 +120,7 @@ async function loadProducts(page = 0) {
         let url = `${API_BASE_URL}/products?page=${page}&size=12&sortBy=${currentSort}&direction=${currentDirection}`;
         
         if (currentCategory) {
-            url = `${API_BASE_URL}/products/category/${currentCategory}?page=${page}&size=12`;
+            url = `${API_BASE_URL}/products/category/${currentCategory}?page=${page}&size=12&sortBy=${currentSort}&direction=${currentDirection}`;
         }
         
         const response = await fetch(url);
@@ -282,10 +280,24 @@ async function searchProducts() {
 /**
  * 按分类筛选
  */
-function filterByCategory() {
-    currentCategory = document.getElementById('categoryFilter').value;
+function filterByCategory(categoryName = null) {
+    if (categoryName) {
+        // 根据分类名称查找ID
+        const select = document.getElementById('categoryFilter');
+        for (let option of select.options) {
+            if (option.text === categoryName) {
+                currentCategory = option.value;
+                select.value = option.value;
+                break;
+            }
+        }
+    } else {
+        currentCategory = document.getElementById('categoryFilter').value;
+    }
     currentPage = 0;
     loadProducts();
+    // 滚动到商品列表区域
+    document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
 }
 
 /**
@@ -308,7 +320,13 @@ function sortProducts() {
     currentSort = sort;
     currentDirection = direction;
     currentPage = 0;
+    // 获取当前分类选择
+    const categorySelect = document.getElementById('categoryFilter');
+    if (categorySelect && categorySelect.value) {
+        currentCategory = categorySelect.value;
+    }
     loadProducts();
+    console.log('排序参数:', 'sort=', currentSort, 'direction=', currentDirection, 'category=', currentCategory);
 }
 
 /**
@@ -332,6 +350,69 @@ function formatPrice(price) {
     if (!price) return '0.00';
     return parseFloat(price).toFixed(2);
 }
+
+// 轮播图控制
+let currentIndex = 0;
+const totalSlides = 5;
+let autoSlideInterval;
+
+function initCarousel() {
+    showSlide(currentIndex);
+    startAutoSlide();
+}
+
+function showSlide(index) {
+    const items = document.querySelectorAll('.carousel-item');
+    const dots = document.querySelectorAll('.carousel-dots .dot');
+    
+    if (items.length === 0) return;
+    
+    if (index >= items.length) currentIndex = 0;
+    if (index < 0) currentIndex = items.length - 1;
+    
+    items.forEach((item, i) => {
+        item.classList.remove('active');
+        if (i === currentIndex) item.classList.add('active');
+    });
+    
+    dots.forEach((dot, i) => {
+        dot.classList.remove('active');
+        if (i === currentIndex) dot.classList.add('active');
+    });
+}
+
+function changeSlide(direction) {
+    currentIndex += direction;
+    showSlide(currentIndex);
+    resetAutoSlide();
+}
+
+function goToSlide(index) {
+    currentIndex = index;
+    showSlide(currentIndex);
+    resetAutoSlide();
+}
+
+function startAutoSlide() {
+    autoSlideInterval = setInterval(() => {
+        currentIndex++;
+        showSlide(currentIndex);
+    }, 4000);
+}
+
+function resetAutoSlide() {
+    clearInterval(autoSlideInterval);
+    startAutoSlide();
+}
+
+// 页面加载完成后初始化轮播图
+document.addEventListener('DOMContentLoaded', function() {
+    initCarousel();
+    loadCategories();
+    loadHotProducts();
+    loadNewProducts();
+    loadProducts();
+});
 
 /**
  * 回车键搜索

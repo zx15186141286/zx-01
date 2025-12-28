@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="电商数据管理系统 - 商品详情">
-    <title>商品详情 - 电商数据管理系统</title>
+    <title>商品详情 - 治愈系生活好物</title>
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -12,8 +12,8 @@
     <header class="header">
         <div class="container">
             <div class="logo">
-                <h1>E-Commerce</h1>
-                <span>电商数据管理系统</span>
+                <h1>治愈系生活</h1>
+                <span>温柔购物体验</span>
             </div>
             <nav class="nav">
                 <ul>
@@ -30,7 +30,7 @@
     <main class="main-content">
         <section class="product-detail">
             <div class="container">
-                <a href="index.html" class="back-btn">← 返回商品列表</a>
+                <a href="index.html" class="back-btn"> ← 发现更多温柔好物</a>
                 
                 <div id="productDetail" class="detail-container">
                     <div class="loading">加载中...</div>
@@ -70,7 +70,7 @@
                 
                 if (result.code === 200 && result.data) {
                     renderProductDetail(result.data);
-                    document.title = `${result.data.name} - 电商数据管理系统`;
+                    document.title = `${result.data.name} - 治愈系生活好物`;
                 } else {
                     document.getElementById('productDetail').innerHTML = 
                         '<div class="loading">商品不存在或已下架</div>';

@@ -1,0 +1,66 @@
+# =====================================================
+# 蓝绿/金丝雀部署模拟环境
+# 使用Nginx作为负载均衡器模拟流量切换
+# =====================================================
+version: '3.8'
+
+services:
+  # ===== 负载均衡器 =====
+  loadbalancer:
+    image: nginx:alpine
+    container_name: ecommerce-lb
+    ports:
+      - "8090:80"
+    volumes:
+      - ./nginx-lb.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - deployment-net
+    depends_on:
+      - backend-blue
+      - backend-green
+
+  # ===== Blue版本 (v1.0.0) =====
+  backend-blue:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ecommerce-backend-blue
+    environment:
+      - APP_VERSION=v1.0.0-blue
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=ecommerce-database
+      - DB_PORT=3306
+      - DB_NAME=ecommerce_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce123
+    labels:
+      - "deployment.version=blue"
+    networks:
+      - deployment-net
+      - ecommerce-docker-system_ecommerce-network
+
+  # ===== Green版本 (v1.1.0) =====
+  backend-green:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: ecommerce-backend-green
+    environment:
+      - APP_VERSION=v1.1.0-green
+      - SPRING_PROFILES_ACTIVE=docker
+      - DB_HOST=ecommerce-database
+      - DB_PORT=3306
+      - DB_NAME=ecommerce_db
+      - DB_USER=ecommerce
+      - DB_PASSWORD=ecommerce123
+    labels:
+      - "deployment.version=green"
+    networks:
+      - deployment-net
+      - ecommerce-docker-system_ecommerce-network
+
+networks:
+  deployment-net:
+    driver: bridge
+  ecommerce-docker-system_ecommerce-network:
+    external: true

@@ -2,6 +2,7 @@ package com.ecommerce.service;
 
 import com.ecommerce.dto.PageResponse;
 import com.ecommerce.dto.ProductDTO;
+import com.ecommerce.entity.Category;
 import com.ecommerce.entity.Product;
 import com.ecommerce.repository.CategoryRepository;
 import com.ecommerce.repository.ProductRepository;
@@ -129,10 +130,57 @@ public class ProductService {
      * 根据分类查询商品
      */
     @Transactional(readOnly = true)
-    public PageResponse<ProductDTO> getProductsByCategory(Long categoryId, int page, int size) {
-        Pageable pageable = PageRequest.of(page, size, Sort.by("createdAt").descending());
-        Page<Product> productPage = productRepository.findByCategoryId(categoryId, pageable);
-        return convertToPageResponse(productPage);
+    public PageResponse<ProductDTO> getProductsByCategory(Long categoryId, int page, int size, String sortBy, String direction) {
+        // 验证排序字段，防止注入攻击
+        String validSortBy = isValidSortField(sortBy) ? sortBy : "createdAt";
+        Sort sort = direction.equalsIgnoreCase("desc") 
+                ? Sort.by(validSortBy).descending() 
+                : Sort.by(validSortBy).ascending();
+        Pageable pageable = PageRequest.of(page, size, sort);
+        
+        // 获取分类及其所有子分类的ID
+        List<Long> categoryIds = getAllSubCategoryIds(categoryId);
+        
+        // 如果分类下没有子分类，只查询该分类下的商品
+        if (categoryIds.size() == 1) {
+            Page<Product> productPage = productRepository.findByCategoryId(categoryId, pageable);
+            return convertToPageResponse(productPage);
+        } else {
+            // 查询分类及其所有子分类下的商品
+            Page<Product> productPage = productRepository.findByCategoryIdIn(categoryIds, pageable);
+            return convertToPageResponse(productPage);
+        }
+    }
+    
+    /**
+     * 验证排序字段是否有效
+     */
+    private boolean isValidSortField(String field) {
+        if (field == null) return false;
+        return field.equals("createdAt") || field.equals("price") || field.equals("sales");
+    }
+    
+    /**
+     * 获取分类及其所有子分类的ID列表
+     */
+    private List<Long> getAllSubCategoryIds(Long categoryId) {
+        // 首先获取直接子分类
+        List<Long> subCategoryIds = categoryRepository.findByParentIdAndStatusOrderBySortOrderAsc(categoryId, 1)
+                .stream()
+                .map(Category::getId)
+                .collect(Collectors.toList());
+        
+        // 递归获取所有子分类的ID
+        List<Long> allIds = new java.util.ArrayList<>();
+        allIds.add(categoryId); // 添加当前分类ID
+        allIds.addAll(subCategoryIds);
+        
+        // 递归处理每个子分类
+        for (Long subId : subCategoryIds) {
+            allIds.addAll(getAllSubCategoryIds(subId));
+        }
+        
+        return allIds;
     }
 
     /**
